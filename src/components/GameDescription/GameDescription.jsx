@@ -70,7 +70,7 @@ export default function GameDescription() {
                 components={[
                   <a
                     className="instagram-link"
-                    href="https://www.instagram.com/yaun_game"
+                    href="https://www.instagram.com/youareupnext_game/"
                     target="_blank"
                     rel="noreferrer"
                   />,

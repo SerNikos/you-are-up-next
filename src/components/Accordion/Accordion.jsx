@@ -39,7 +39,7 @@ export const Accordion = () => {
         <>
           {t("faq.questions.a4_part1")}
           <a
-            href="https://www.instagram.com/yaun_game"
+            href="https://www.instagram.com/youareupnext_game/"
             target="_blank"
             rel="noopener noreferrer"
             className="accordion-span"
