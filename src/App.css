@@ -88,7 +88,7 @@
 
 .mobile-character-preview .mobile-character-preview__image-wrap {
   width: min(92vw, 48rem);
-  height: min(70dvh, 64rem);
+  height: min(60dvh, 58rem);
 }
 
 .mobile-character-preview .mobile-character-preview__image-wrap > picture {
@@ -102,6 +102,22 @@
   max-width: none;
   max-height: none;
   object-fit: contain;
+}
+
+.mobile-character-preview__label {
+  width: min(92vw, 48rem);
+  text-align: center;
+}
+
+.mobile-character-preview__label h2 {
+  margin-bottom: 0.6rem;
+  font-size: clamp(2rem, 6vw, 2.8rem);
+  line-height: 1.15;
+}
+
+.mobile-character-preview__label p {
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  line-height: 1.35;
 }
 
 .mobile-character-preview .loading-image-progress {

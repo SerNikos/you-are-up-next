@@ -25,7 +25,7 @@ const CARD_SPREAD_Y = [14, 4, -2, 4, 14];
 const CARD_SPREAD_ROTATION = [-12, -6, 0, 6, 12];
 const CARD_UNPACK_DISTANCE = 140;
 const CHARACTER_CARD_SIZES =
-  "(max-width: 700px) min(20vw, 8rem), min(17rem, 14vw)";
+  "(max-width: 700px) min(28vw, 14rem), min(17rem, 14vw)";
 const CHARACTER_PREVIEW_SIZES = "100vw";
 const CHARACTER_CARDS = [
   {
@@ -91,6 +91,7 @@ function App() {
   const characterCardsRef = useRef(null);
   const previewDialogRef = useRef(null);
   const [selectedCharacter, setSelectedCharacter] = useState(null);
+  const [isMobileDeckExpanded, setIsMobileDeckExpanded] = useState(false);
   const characters = CHARACTER_CARDS.map((character) => ({
     ...character,
     name: t(character.titleKey),
@@ -101,6 +102,7 @@ function App() {
     let animationFrame = 0;
     let currentProgress = 0;
     let targetProgress = 0;
+    let mobileDeckExpanded = false;
 
     const renderCardSpread = (progress) => {
       const cards = characterCardsRef.current?.querySelectorAll(":scope > a");
@@ -142,6 +144,8 @@ function App() {
     };
 
     const updateCardSpread = () => {
+      if (window.matchMedia("(max-width: 700px)").matches) return;
+
       targetProgress = Math.min(
         window.scrollY / CARD_UNPACK_DISTANCE,
         1,
@@ -151,13 +155,34 @@ function App() {
       }
     };
 
+    const expandMobileDeck = () => {
+      if (
+        mobileDeckExpanded ||
+        !window.matchMedia("(max-width: 700px)").matches
+      ) {
+        return;
+      }
+
+      mobileDeckExpanded = true;
+      setIsMobileDeckExpanded(true);
+      window.removeEventListener("scroll", expandMobileDeck);
+      window.removeEventListener("wheel", expandMobileDeck);
+      window.removeEventListener("touchmove", expandMobileDeck);
+    };
+
     updateCardSpread();
     window.addEventListener("scroll", updateCardSpread, { passive: true });
     window.addEventListener("resize", updateCardSpread);
+    window.addEventListener("scroll", expandMobileDeck, { passive: true });
+    window.addEventListener("wheel", expandMobileDeck, { passive: true });
+    window.addEventListener("touchmove", expandMobileDeck, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", updateCardSpread);
       window.removeEventListener("resize", updateCardSpread);
+      window.removeEventListener("scroll", expandMobileDeck);
+      window.removeEventListener("wheel", expandMobileDeck);
+      window.removeEventListener("touchmove", expandMobileDeck);
       window.cancelAnimationFrame(animationFrame);
     };
   }, []);
@@ -201,7 +226,7 @@ function App() {
           <GameDescription>
             <section
               ref={characterCardsRef}
-              className="characterCards exploded-character-cards"
+              className={`characterCards exploded-character-cards${isMobileDeckExpanded ? " is-mobile-expanded" : ""}`}
               aria-label={t("home.character_cards_label")}
             >
               {characters.map((character) => (
@@ -259,6 +284,16 @@ function App() {
               fetchPriority="high"
               sizes={CHARACTER_PREVIEW_SIZES}
             />
+            <div className="mobile-character-preview__label">
+              <h2
+                dangerouslySetInnerHTML={{ __html: selectedCharacter.name }}
+              />
+              <p
+                dangerouslySetInnerHTML={{
+                  __html: selectedCharacter.description,
+                }}
+              />
+            </div>
             <Link
               className="mobile-character-preview__view-character"
               to={`${charactersPath}#${selectedCharacter.id}`}
