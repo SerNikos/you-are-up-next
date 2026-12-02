@@ -55,11 +55,10 @@
 
 .game-description .exploded-character-cards {
   --card-width: clamp(11rem, 14vw, 17rem);
-
   display: grid;
   grid-template-columns: var(--card-width);
   justify-content: center;
-  align-items: center;
+  align-items: stretch;
   width: min(100%, 100rem);
   margin: clamp(3rem, 5vw, 5rem) auto 1rem;
   padding: 1rem 0 2rem;
@@ -135,7 +134,7 @@
 .exploded-character-cards .yaun-card:hover {
   width: 100%;
   max-width: none;
-  height: auto;
+  height: 100%;
   min-height: 0;
   margin: 0;
   padding: 0.8rem;
@@ -177,11 +176,7 @@
     justify-self: center;
     margin: 0;
     will-change: transform;
-    transform: translate3d(
-        var(--mobile-stack-x),
-        var(--mobile-stack-y),
-        0
-      )
+    transform: translate3d(var(--mobile-stack-x), var(--mobile-stack-y), 0)
       rotate(var(--mobile-stack-rotation));
     transition:
       transform 500ms cubic-bezier(0.22, 0.61, 0.36, 1),
@@ -190,6 +185,14 @@
 
   .exploded-character-cards.is-mobile-expanded > a {
     transform: translate3d(0, 0, 0) rotate(var(--mobile-open-rotation));
+  }
+
+  .exploded-character-cards.is-mobile-expanded > a:nth-child(1) {
+    transform: translate3d(-4px, 5px, 0) rotate(var(--mobile-open-rotation));
+  }
+
+  .exploded-character-cards.is-mobile-expanded > a:nth-child(3) {
+    transform: translate3d(1.5px, 3px, -7px) rotate(var(--mobile-open-rotation));
   }
 
   .exploded-character-cards > a:nth-child(1) {

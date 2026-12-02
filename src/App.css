@@ -187,7 +187,7 @@
     transparent
   );
   transform: translateX(-160%) skewX(-20deg);
-  animation: mobileCharacterButtonShimmer 3.2s ease-in-out 800ms infinite;
+  animation: mobileCharacterButtonShimmer 2.8s ease-in-out 250ms infinite;
 }
 
 .mobile-character-preview__view-character > span {
@@ -249,11 +249,10 @@
 }
 
 @keyframes mobileCharacterButtonShimmer {
-  0%,
-  25% {
+  0% {
     transform: translateX(-160%) skewX(-20deg);
   }
-  65%,
+  55%,
   100% {
     transform: translateX(420%) skewX(-20deg);
   }
@@ -266,9 +265,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mobile-character-preview__view-character,
-  .mobile-character-preview__view-character::before {
-    animation: none;
+  .mobile-character-preview__view-character {
+    animation: mobileCharacterButtonGlow 4s ease-in-out infinite;
   }
 
   .mobile-character-preview__view-character,

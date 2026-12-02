@@ -21,7 +21,7 @@ import SEO from "./components/SEO/SEO.jsx";
 import { getLanguageFromPath } from "./utils/localePath.js";
 
 const CARD_SPREAD_X = [-1.6, -0.8, 0, 0.8, 1.6];
-const CARD_SPREAD_Y = [14, 4, -2, 4, 14];
+const CARD_SPREAD_Y = [0, -18, -18, -18, 0];
 const CARD_SPREAD_ROTATION = [-12, -6, 0, 6, 12];
 const CARD_UNPACK_DISTANCE = 140;
 const CHARACTER_CARD_SIZES =
@@ -117,10 +117,26 @@ function App() {
           Math.sign(spreadRatio) *
           Math.min(Math.abs(card.offsetWidth * spreadRatio), maxOffset);
 
+        const stackedY =
+          Number.parseFloat(
+            window.getComputedStyle(card).getPropertyValue("--stack-y"),
+          ) || 0;
+        const stackedRotation =
+          Number.parseFloat(
+            window.getComputedStyle(card).getPropertyValue("--stack-rotation"),
+          ) || 0;
+        const rotation =
+          (stackedRotation + CARD_SPREAD_ROTATION[index] * progress) *
+          (Math.PI / 180);
+        const rotatedHeight =
+          card.offsetHeight * Math.cos(rotation) +
+          card.offsetWidth * Math.abs(Math.sin(rotation));
+        const topAlignmentOffset = (rotatedHeight - card.offsetHeight) / 2;
+
         card.style.setProperty("--scroll-x", `${spreadOffset * progress}px`);
         card.style.setProperty(
           "--scroll-y",
-          `${CARD_SPREAD_Y[index] * progress}px`,
+          `${(topAlignmentOffset - stackedY + CARD_SPREAD_Y[index]) * progress}px`,
         );
         card.style.setProperty(
           "--scroll-rotation",
@@ -146,10 +162,7 @@ function App() {
     const updateCardSpread = () => {
       if (window.matchMedia("(max-width: 700px)").matches) return;
 
-      targetProgress = Math.min(
-        window.scrollY / CARD_UNPACK_DISTANCE,
-        1,
-      );
+      targetProgress = Math.min(window.scrollY / CARD_UNPACK_DISTANCE, 1);
       if (!animationFrame) {
         animationFrame = window.requestAnimationFrame(animateCardSpread);
       }
@@ -300,7 +313,10 @@ function App() {
               onClick={() => previewDialogRef.current?.close()}
             >
               <span>{t("home.view_character")}</span>
-              <span className="mobile-character-preview__arrow" aria-hidden="true">
+              <span
+                className="mobile-character-preview__arrow"
+                aria-hidden="true"
+              >
                 →
               </span>
             </Link>
