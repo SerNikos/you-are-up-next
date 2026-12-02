@@ -1,5 +1,7 @@
 .audio-player-container {
   display: flex;
+  width: 100%;
+  min-width: 0;
   align-items: center;
   gap: 1.5rem;
   background: rgba(20, 20, 20, 0.7);
@@ -60,6 +62,7 @@
 .soundwave-wrapper {
   position: relative;
   flex-grow: 1;
+  min-width: 0;
   height: 3.5rem;
   display: flex;
   align-items: center;
@@ -82,12 +85,14 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
+  min-width: 0;
   height: 100%;
   gap: 3px;
 }
 
 .wave-bar {
   width: 3px;
+  min-width: 0;
   flex-grow: 1;
   max-width: 4px;
   border-radius: 2px;

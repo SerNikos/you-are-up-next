@@ -53,6 +53,143 @@
   max-width: 800px; /* Κρατάει το κείμενο μαζεμένο και ευανάγνωστο */
 }
 
+.game-description .exploded-character-cards {
+  --card-width: clamp(11rem, 14vw, 17rem);
+
+  display: grid;
+  grid-template-columns: var(--card-width);
+  justify-content: center;
+  align-items: center;
+  width: min(100%, 100rem);
+  margin: clamp(3rem, 5vw, 5rem) auto 1rem;
+  padding: 1rem 0 2rem;
+}
+
+.exploded-character-cards > a {
+  position: relative;
+  grid-area: 1 / 1;
+  width: var(--card-width);
+  max-width: var(--card-width);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transform: translate3d(
+      calc(var(--stack-x) + var(--scroll-x, 0px)),
+      calc(var(--stack-y) + var(--scroll-y, 0px)),
+      0
+    )
+    rotate(calc(var(--stack-rotation) + var(--scroll-rotation, 0deg)));
+  transition: filter 220ms ease;
+}
+
+.exploded-character-cards > a:nth-child(1) {
+  --stack-x: -4px;
+  --stack-y: 3px;
+  --stack-rotation: -2deg;
+  z-index: 5;
+}
+
+.exploded-character-cards > a:nth-child(2) {
+  --stack-x: -2px;
+  --stack-y: 2px;
+  --stack-rotation: -1deg;
+  z-index: 4;
+}
+
+.exploded-character-cards > a:nth-child(3) {
+  --stack-x: 0px;
+  --stack-y: 0px;
+  --stack-rotation: 0deg;
+  z-index: 3;
+}
+
+.exploded-character-cards > a:nth-child(4) {
+  --stack-x: 2px;
+  --stack-y: -2px;
+  --stack-rotation: 1deg;
+  z-index: 2;
+}
+
+.exploded-character-cards > a:nth-child(5) {
+  --stack-x: 4px;
+  --stack-y: -3px;
+  --stack-rotation: 2deg;
+  z-index: 1;
+}
+
+.exploded-character-cards > a:hover,
+.exploded-character-cards > a:focus-visible {
+  z-index: 6;
+  filter: brightness(1.12);
+}
+
+.exploded-character-cards > a:focus-visible {
+  outline: 2px solid #fae571;
+  outline-offset: 5px;
+  border-radius: 1rem;
+}
+
+.exploded-character-cards .yaun-card,
+.exploded-character-cards .yaun-card:hover {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0.8rem;
+  transform: none;
+  cursor: pointer;
+}
+
+.exploded-character-cards .yaun-card > .loading-image {
+  margin-bottom: 0.7rem;
+}
+
+.exploded-character-cards .yaun-card h2 {
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.1rem, 1.3vw, 1.5rem);
+  line-height: 1.15;
+}
+
+.exploded-character-cards .yaun-card p {
+  font-size: clamp(1rem, 1vw, 1.15rem);
+  line-height: 1.25;
+}
+
+@media (max-width: 700px) {
+  .game-description .exploded-character-cards {
+    --card-width: clamp(6rem, 20vw, 8rem);
+
+    margin-top: 2rem;
+    padding: 0.5rem 0 1rem;
+  }
+
+  .exploded-character-cards > a {
+    margin-inline: -0.35rem;
+  }
+
+  .exploded-character-cards .yaun-card {
+    padding: 0.5rem;
+  }
+
+  .exploded-character-cards .yaun-card h2 {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+  }
+
+  .exploded-character-cards .yaun-card p {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exploded-character-cards > a {
+    transition: none;
+  }
+}
+
 /* ==========================================================================
    BUY BUTTON
    ========================================================================== */

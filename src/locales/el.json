@@ -56,6 +56,10 @@
     "buy_button": "Αγορά Τώρα",
     "buy_button_loading": "Προετοιμασία...",
     "modal_kickstarter": "Σύντομα στο KICKSTARTER... Μέχρι τότε για να μαθαίνεις τα νέα ακολούθησέ μας στο <0>Instagram</0>",
+    "character_cards_label": "Κάρτες χαρακτήρων",
+    "card_preview_label": "Προεπισκόπηση κάρτας χαρακτήρα",
+    "close_card_preview": "Κλείσιμο προεπισκόπησης κάρτας",
+    "view_character": "Προβολή χαρακτήρα",
     "cards": {
       "default_title": "Χαρακτήρας ΕΙΣΑΙ Ο ΕΠΟΜΕΝΟΣ",
       "default_desc": "Όχι και ο πιο τυχερός τύπος",

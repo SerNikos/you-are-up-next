@@ -56,6 +56,10 @@
     "buy_button": "Buy Now",
     "buy_button_loading": "Preparing...",
     "modal_kickstarter": "Coming soon on KICKSTARTER... Until then if you want to stay updated, follow us on <0>Instagram</0>",
+    "character_cards_label": "Character cards",
+    "card_preview_label": "Character card preview",
+    "close_card_preview": "Close card preview",
+    "view_character": "View character",
     "cards": {
       "default_title": "YOU ARE UP NEXT Character",
       "default_desc": "Not the luckiest guy around",

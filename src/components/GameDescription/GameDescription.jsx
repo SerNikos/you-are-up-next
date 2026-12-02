@@ -7,18 +7,23 @@ import scrollOpenSound from "../../assets/audio/sound effects/scroll open.mp3";
 import dialogCard from "../../assets/useful-art/dialog-card.png";
 import LoadingImage from "../LoadingImage/LoadingImage";
 
+let hasDialogCardLoaded = false;
+
 function playModalSound(soundSource) {
   const sound = new Audio(soundSource);
   sound.volume = 0.7;
   sound.play().catch(() => {});
 }
 
-export default function GameDescription() {
+export default function GameDescription({ children }) {
   const { t } = useTranslation();
   const [buy, setBuy] = useState(false);
-  const [isArtworkReady, setIsArtworkReady] = useState(false);
+  const [isArtworkReady, setIsArtworkReady] = useState(hasDialogCardLoaded);
   const modalRoot = document.getElementById("buy-modal");
-  const handleArtworkReady = useCallback(() => setIsArtworkReady(true), []);
+  const handleArtworkReady = useCallback(() => {
+    hasDialogCardLoaded = true;
+    setIsArtworkReady(true);
+  }, []);
 
   const openModal = () => {
     if (!isArtworkReady) return;
@@ -49,6 +54,8 @@ export default function GameDescription() {
       >
         {t(isArtworkReady ? "home.buy_button" : "home.buy_button_loading")}
       </button>
+
+      {children}
 
       {createPortal(
         <div className="modal-overlay" onClick={closeModal} hidden={!buy}>

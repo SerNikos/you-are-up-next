@@ -166,7 +166,6 @@ export default function AllCharactersLore() {
                     className="character-photo dead"
                     wrapperClassName="character-image-loader dead-image"
                     loading="eager"
-                    optimizeEager
                     sizes={characterImageSizes}
                   />
                 )}

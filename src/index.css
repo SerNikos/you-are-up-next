@@ -164,15 +164,10 @@ p {
     margin-bottom: 4rem;
   }
 
-  .character-photo,
   .second-half {
     display: flex;
     justify-content: center;
     align-items: center;
-  }
-
-  .character-photo {
-    margin-bottom: 2rem;
   }
 
   .photo-container {

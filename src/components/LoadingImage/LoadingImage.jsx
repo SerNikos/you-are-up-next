@@ -6,6 +6,11 @@ const MINIMUM_LOADING_TIME = 150;
 const EMPTY_IMAGE_SRC =
   "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 const imageFormatSupport = new Map();
+const loadedNativeImageSources = new Set();
+
+function getImageSourceKey(src, srcSet, sizes) {
+  return JSON.stringify([src, srcSet, sizes]);
+}
 
 function supportsImageFormat(format, source) {
   if (imageFormatSupport.has(format)) return imageFormatSupport.get(format);
@@ -116,13 +121,21 @@ export default function LoadingImage({
   ...imageProps
 }) {
   const optimizedSources = getOptimizedImageSources(src);
-  const [isLoading, setIsLoading] = useState(Boolean(src));
-  const [progress, setProgress] = useState(0);
-  const [isIndeterminate, setIsIndeterminate] = useState(false);
+  const shouldUseNativeSource = !optimizedSources || loading === "eager";
+  const sourceKey = getImageSourceKey(src, srcSet, sizes);
+  const sourceAlreadyLoaded = Boolean(
+    src && shouldUseNativeSource && loadedNativeImageSources.has(sourceKey),
+  );
+  const [isLoading, setIsLoading] = useState(
+    Boolean(src) && !sourceAlreadyLoaded,
+  );
+  const [progress, setProgress] = useState(sourceAlreadyLoaded ? 100 : 0);
+  const [isIndeterminate, setIsIndeterminate] = useState(
+    Boolean(src && shouldUseNativeSource && !sourceAlreadyLoaded),
+  );
   const [useOriginalSource, setUseOriginalSource] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const [imageSrc, setImageSrc] = useState(null);
-  const shouldUseNativeSource = !optimizedSources || loading === "eager";
   const [useNativeSource, setUseNativeSource] = useState(shouldUseNativeSource);
   const wrapperRef = useRef(null);
   const loadingTimer = useRef(null);
@@ -239,15 +252,24 @@ export default function LoadingImage({
     clearLoadingTimer();
     retryOriginalSource.current = null;
     activeSource.current = shouldUseNativeSource ? "native" : "waiting";
-    setIsLoading(Boolean(src));
-    setProgress(0);
-    setIsIndeterminate(Boolean(src && shouldUseNativeSource));
+    const isSourceCached = Boolean(
+      src &&
+        shouldUseNativeSource &&
+        loadedNativeImageSources.has(sourceKey),
+    );
+    setIsLoading(Boolean(src) && !isSourceCached);
+    setProgress(isSourceCached ? 100 : 0);
+    setIsIndeterminate(Boolean(src && shouldUseNativeSource && !isSourceCached));
     setUseOriginalSource(false);
     setImageFailed(false);
     setImageSrc(null);
     setUseNativeSource(shouldUseNativeSource);
 
-    if (!src || !optimizedSources || loading === "eager") {
+    if (isSourceCached) {
+      onLoadingComplete?.();
+    }
+
+    if (!src || isSourceCached || !optimizedSources || loading === "eager") {
       return () => {
         cancelled = true;
         abortController.current?.abort();
@@ -296,6 +318,7 @@ export default function LoadingImage({
     onLoadingComplete,
     optimizedSources,
     shouldUseNativeSource,
+    sourceKey,
     src,
   ]);
 
@@ -308,6 +331,10 @@ export default function LoadingImage({
       setIsLoading(false);
       onLoadingComplete?.();
       return;
+    }
+
+    if (useNativeSource && !imageFailed) {
+      loadedNativeImageSources.add(sourceKey);
     }
 
     if (loadingTimer.current) window.clearTimeout(loadingTimer.current);

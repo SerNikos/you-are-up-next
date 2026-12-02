@@ -189,6 +189,12 @@ body {
   display: block;
 }
 
+.character-image-loader.dead-image.is-loading {
+  background: none;
+  overflow: visible;
+}
+
+.character-image-loader.dead-image.is-loading::before,
 .character-image-loader.dead-image .loading-image-progress {
   display: none;
 }
@@ -306,8 +312,8 @@ body {
   #paprika,
   #hamlet,
   #notferatu {
-    padding-left: 1rem;
-    padding-right: 1rem;
+    padding: 4rem 1rem 3rem;
+    gap: 2.4rem;
     scroll-margin-top: 5.5rem; /* Balanced scroll offset for smaller screens */
     flex-direction: column; /* Switches rows to neat stacked columns */
     align-items: center; /* Balances elements center stage */
@@ -316,6 +322,7 @@ body {
   }
 
   .second-half {
+    flex: none;
     width: 100%;
     min-width: 0;
   }
