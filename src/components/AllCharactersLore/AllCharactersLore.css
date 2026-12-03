@@ -327,6 +327,10 @@ body {
     min-width: 0;
   }
 
+  .photo-container {
+    margin-bottom: 4rem;
+  }
+
 }
 
 /* Mobile Devices Base Configuration Override */

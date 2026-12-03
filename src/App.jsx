@@ -223,6 +223,11 @@ function App() {
     if (!window.matchMedia("(max-width: 700px)").matches) return;
 
     event.preventDefault();
+    if (!isMobileDeckExpanded) {
+      setIsMobileDeckExpanded(true);
+      return;
+    }
+
     setSelectedCharacter(character);
   };
 
