@@ -49,12 +49,12 @@
   letter-spacing: 0.1rem;
 }
 
-form {
+.contact-us form {
   display: flex;
   flex-direction: column;
 }
 
-label {
+.contact-us label {
   margin-bottom: 0.6rem;
   font-weight: 600;
   font-size: 1.6rem;
@@ -63,8 +63,8 @@ label {
   letter-spacing: 0.1rem;
 }
 
-input,
-textarea {
+.contact-us input,
+.contact-us textarea {
   margin-bottom: 1.8rem;
   padding: 1.2rem 1.4rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -80,19 +80,19 @@ textarea {
 }
 
 /* Subtle brand focus highlight */
-input:focus,
-textarea:focus {
+.contact-us input:focus,
+.contact-us textarea:focus {
   background: rgba(255, 255, 255, 0.12);
   border-color: #ff3333;
   box-shadow: 0 0 12px rgba(255, 51, 51, 0.25);
 }
 
-textarea {
+.contact-us textarea {
   resize: vertical;
   min-height: 110px;
 }
 
-button {
+.contact-us button {
   background: #e50914; /* Matches the dramatic red header accents */
   color: #fff;
   border: none;
@@ -106,18 +106,18 @@ button {
   margin-top: 1rem;
 }
 
-button:hover:not(:disabled) {
+.contact-us button:hover:not(:disabled) {
   background: #b80710;
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(229, 9, 20, 0.4);
 }
 
-button:active:not(:disabled) {
+.contact-us button:active:not(:disabled) {
   transform: translateY(0);
 }
 
 /* Clean styling for when fields fail validation loops */
-button:disabled {
+.contact-us button:disabled {
   background: #2e2e2e;
   color: #777;
   cursor: not-allowed;

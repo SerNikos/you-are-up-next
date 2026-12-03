@@ -89,6 +89,7 @@ function App() {
   const language = getLanguageFromPath(pathname) || "en";
   const charactersPath = `/${language}/characters`;
   const characterCardsRef = useRef(null);
+  const expandDesktopDeckRef = useRef(null);
   const previewDialogRef = useRef(null);
   const [selectedCharacter, setSelectedCharacter] = useState(null);
   const [isMobileDeckExpanded, setIsMobileDeckExpanded] = useState(false);
@@ -103,6 +104,8 @@ function App() {
     let currentProgress = 0;
     let targetProgress = 0;
     let mobileDeckExpanded = false;
+    let desktopDeckManuallyExpanded = false;
+    let previousScrollY = window.scrollY;
 
     const renderCardSpread = (progress) => {
       const cards = characterCardsRef.current?.querySelectorAll(":scope > a");
@@ -159,14 +162,40 @@ function App() {
       animationFrame = window.requestAnimationFrame(animateCardSpread);
     };
 
-    const updateCardSpread = () => {
+    expandDesktopDeckRef.current = () => {
+      if (targetProgress >= 1) return false;
+
+      desktopDeckManuallyExpanded = true;
+      targetProgress = 1;
+      if (!animationFrame) {
+        animationFrame = window.requestAnimationFrame(animateCardSpread);
+      }
+      return true;
+    };
+
+    const updateCardSpread = (isScroll = false) => {
       if (window.matchMedia("(max-width: 700px)").matches) return;
 
-      targetProgress = Math.min(window.scrollY / CARD_UNPACK_DISTANCE, 1);
+      const scrollY = window.scrollY;
+      if (
+        isScroll &&
+        desktopDeckManuallyExpanded &&
+        (scrollY < previousScrollY || scrollY >= CARD_UNPACK_DISTANCE)
+      ) {
+        desktopDeckManuallyExpanded = false;
+      }
+      previousScrollY = scrollY;
+
+      targetProgress = desktopDeckManuallyExpanded
+        ? 1
+        : Math.min(scrollY / CARD_UNPACK_DISTANCE, 1);
       if (!animationFrame) {
         animationFrame = window.requestAnimationFrame(animateCardSpread);
       }
     };
+
+    const handleCardSpreadScroll = () => updateCardSpread(true);
+    const handleCardSpreadResize = () => updateCardSpread();
 
     const expandMobileDeck = () => {
       if (
@@ -184,18 +213,21 @@ function App() {
     };
 
     updateCardSpread();
-    window.addEventListener("scroll", updateCardSpread, { passive: true });
-    window.addEventListener("resize", updateCardSpread);
+    window.addEventListener("scroll", handleCardSpreadScroll, {
+      passive: true,
+    });
+    window.addEventListener("resize", handleCardSpreadResize);
     window.addEventListener("scroll", expandMobileDeck, { passive: true });
     window.addEventListener("wheel", expandMobileDeck, { passive: true });
     window.addEventListener("touchmove", expandMobileDeck, { passive: true });
 
     return () => {
-      window.removeEventListener("scroll", updateCardSpread);
-      window.removeEventListener("resize", updateCardSpread);
+      window.removeEventListener("scroll", handleCardSpreadScroll);
+      window.removeEventListener("resize", handleCardSpreadResize);
       window.removeEventListener("scroll", expandMobileDeck);
       window.removeEventListener("wheel", expandMobileDeck);
       window.removeEventListener("touchmove", expandMobileDeck);
+      expandDesktopDeckRef.current = null;
       window.cancelAnimationFrame(animationFrame);
     };
   }, []);
@@ -220,7 +252,12 @@ function App() {
   }, [selectedCharacter]);
 
   const handleCharacterCardClick = (event, character) => {
-    if (!window.matchMedia("(max-width: 700px)").matches) return;
+    if (!window.matchMedia("(max-width: 700px)").matches) {
+      if (expandDesktopDeckRef.current?.()) {
+        event.preventDefault();
+      }
+      return;
+    }
 
     event.preventDefault();
     if (!isMobileDeckExpanded) {

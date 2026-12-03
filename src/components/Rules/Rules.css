@@ -16,6 +16,86 @@
   flex: 1;
 }
 
+.rules-chat-prompt {
+  position: fixed;
+  right: clamp(1.2rem, 3vw, 3rem);
+  bottom: calc(clamp(1.2rem, 3vw, 3rem) + 6.6rem);
+  z-index: 1201;
+  width: min(32rem, calc(100vw - 2.4rem));
+  padding: 1.4rem 3.6rem 1.4rem 1.5rem;
+  color: #f8f1e7;
+  background: linear-gradient(145deg, #2d131b, #101016);
+  border: 1px solid rgba(245, 166, 35, 0.55);
+  border-radius: 0.8rem;
+  box-shadow: 0 1rem 2.6rem rgba(0, 0, 0, 0.45);
+  animation: rules-chat-prompt-in 0.45s ease-out both;
+}
+
+.rules-chat-prompt p {
+  margin: 0 0 0.9rem;
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+
+.rules-chat-prompt-close {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  place-items: center;
+  color: rgba(248, 241, 231, 0.8);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+.rules-chat-prompt-close:hover,
+.rules-chat-prompt-close:focus-visible {
+  color: #f5a623;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.rules-chat-prompt-action {
+  padding: 0.55rem 0.9rem;
+  color: #17120c;
+  background: #f5a623;
+  border: 0;
+  border-radius: 0.45rem;
+  cursor: pointer;
+  font-size: 1.05rem;
+  font-weight: 700;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.rules-chat-prompt-action:hover,
+.rules-chat-prompt-action:focus-visible {
+  background: #ffc45c;
+  transform: translateY(-1px);
+}
+
+.rules-chat-prompt-close:focus-visible,
+.rules-chat-prompt-action:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@keyframes rules-chat-prompt-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Header Section */
 .rules-header {
   text-align: center;
@@ -49,6 +129,19 @@
   padding: 40px;
   margin-bottom: 44px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.rules-setup-section {
+  padding-bottom: 40px;
+}
+
+.rules-setup-section > .setup-step:last-child .rules-bullets {
+  margin-bottom: 0;
+}
+
+.rules-setup-section > .setup-step:last-child .starting-hand-item,
+.rules-setup-section > .setup-step:last-child .starting-hand-artwork {
+  margin-bottom: 0;
 }
 
 .rules-phase-panel {
@@ -123,6 +216,50 @@
   color: #cccccc;
   margin-bottom: 14px;
   line-height: 1.8;
+}
+
+.rules-bullets.death-line-bullets li {
+  font-size: clamp(1.6rem, 1.15vw, 1.9rem);
+  line-height: 1.55;
+  margin-bottom: 0.8rem;
+}
+
+.starting-hand-artwork {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.6rem;
+  width: 100%;
+  margin: 0.8rem 0 0;
+}
+
+.starting-hand-art {
+  width: min(100%, 28rem);
+  max-width: calc(50% - 0.8rem);
+  flex: 0 1 28rem;
+  margin: 0;
+}
+
+.starting-hand-art-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 22rem;
+  object-fit: contain;
+  object-position: right center;
+  filter: drop-shadow(0 0.8rem 1rem rgba(0, 0, 0, 0.25));
+}
+
+.starting-hand-art-image-flipped {
+  transform: scaleX(-1);
+}
+
+.starting-hand-art-divider {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 /* Steps */
@@ -632,6 +769,12 @@
     margin-bottom: 10px;
   }
 
+  .rules-bullets.death-line-bullets li {
+    font-size: 1.8rem;
+    line-height: 1.5;
+    margin-bottom: 0.8rem;
+  }
+
   .rules-callout-title {
     font-size: 2.1rem;
   }
@@ -685,9 +828,23 @@
   }
 }
 
+@media (max-width: 520px) {
+  .rules-chat-prompt {
+    right: 1rem;
+    bottom: calc(1rem + 6.2rem);
+    width: min(32rem, calc(100vw - 2rem));
+  }
+}
+
 @media (max-width: 480px) {
   .deck-showcase-stage {
     padding: 14px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rules-chat-prompt {
+      animation: none;
+    }
   }
 
   .deck-showcase-label {

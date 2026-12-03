@@ -1,8 +1,10 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import "./Accordion.css";
 import { useTranslation } from "react-i18next";
 import scrollCloseSound from "../../assets/audio/sound effects/scroll close.mp3";
 import scrollOpenSound from "../../assets/audio/sound effects/scroll open.mp3";
+import { getLocalizedPath } from "../../utils/localePath.js";
 
 function playAccordionSound(isOpening) {
   const sound = new Audio(isOpening ? scrollOpenSound : scrollCloseSound);
@@ -11,7 +13,7 @@ function playAccordionSound(isOpening) {
 }
 
 export const Accordion = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [selected, setSelected] = useState(null);
 
   const toggle = (index) => {
@@ -31,7 +33,18 @@ export const Accordion = () => {
     },
     {
       question: t("faq.questions.q3"),
-      answer: t("faq.questions.a3"),
+      answer: (
+        <>
+          {t("faq.questions.a3_part1")}
+          <Link
+            to={getLocalizedPath("/ContactUs", i18n.language.slice(0, 2))}
+            className="accordion-span"
+          >
+            {t("faq.questions.a3_link")}
+          </Link>
+          {t("faq.questions.a3_part2")}
+        </>
+      ),
     },
     {
       question: t("faq.questions.q4"),

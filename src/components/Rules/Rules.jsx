@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FaTimes } from "react-icons/fa";
 import "./Rules.css";
 import Navbar from "../NavBar/Navbar";
 import Footer from "../Footer/Footer";
@@ -7,15 +8,17 @@ import GameFlow from "../GameFlow/GameFlow";
 import LoadingImage from "../LoadingImage/LoadingImage";
 import SEO from "../SEO/SEO";
 import DeckShowcase from "../DeckShowcase/DeckShowcase";
+import { notifyExecutionerChatUsed } from "../../utils/executionerChatUsage.js";
 
 // Asset Imports
 import step0Image from "../../assets/rules-photos/setup-initial-layout.png";
 import step1Image from "../../assets/rules-photos/setup-death-line.png";
 import step2Image from "../../assets/rules-photos/setup-board-layout.png";
 import step3Image from "../../assets/rules-photos/draw-phase.png";
-import step4Image from "../../assets/rules-photos/draw-phase-complete.png";
-import step5Image from "../../assets/rules-photos/action-phase-action-card.jpg";
-import step6Image from "../../assets/rules-photos/action-phase-purchase.png";
+import startingHandIllustration from "../../assets/useful-art/starting-hand-illustration.png";
+import phase2DiscardPileImage from "../../assets/rules-photos/action-phase-discard-pile.png";
+import blackMarketPurchaseImage from "../../assets/rules-photos/black-market-purchase-example.png";
+import plotArmorPurchaseImage from "../../assets/rules-photos/plot-armor-purchase-examples.png";
 import step45Image from "../../assets/rules-photos/executioner-phase-reveal.png";
 import img1132Image from "../../assets/rules-photos/executioner-phase-dead-characters.jpg";
 
@@ -154,15 +157,61 @@ const actionExampleCards = [
 export default function Rules() {
   const { t } = useTranslation();
   const [activePhase, setActivePhase] = useState(null);
+  const [isChatPromptVisible, setIsChatPromptVisible] = useState(false);
+
+  useEffect(() => {
+    let hasUsedChatOnThisVisit = false;
+
+    const handleChatUsed = () => {
+      hasUsedChatOnThisVisit = true;
+      setIsChatPromptVisible(false);
+    };
+    window.addEventListener("executioner-chat:used", handleChatUsed);
+    const timeoutId = window.setTimeout(() => {
+      if (!hasUsedChatOnThisVisit) setIsChatPromptVisible(true);
+    }, 2000);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      window.removeEventListener("executioner-chat:used", handleChatUsed);
+    };
+  }, []);
 
   const togglePhase = (phase) => {
     setActivePhase((currentPhase) => (currentPhase === phase ? null : phase));
+  };
+
+  const openExecutionerChat = () => {
+    notifyExecutionerChatUsed();
+    setIsChatPromptVisible(false);
+    window.dispatchEvent(new Event("executioner-chat:open"));
   };
 
   return (
     <div className="the-container">
       <SEO />
       <Navbar />
+      {isChatPromptVisible && (
+        <aside className="rules-chat-prompt" aria-live="polite">
+          <button
+            type="button"
+            className="rules-chat-prompt-close"
+            onClick={() => setIsChatPromptVisible(false)}
+            aria-label={t("chat.closePrompt")}
+            title={t("chat.closePrompt")}
+          >
+            <FaTimes aria-hidden="true" />
+          </button>
+          <p>{t("chat.rulesPrompt")}</p>
+          <button
+            type="button"
+            className="rules-chat-prompt-action"
+            onClick={openExecutionerChat}
+          >
+            {t("chat.rulesPromptAction")}
+          </button>
+        </aside>
+      )}
       <div className="rules-container">
         <header className="rules-header">
           <h1 className="rules-main-title">{t("rules.header_title")}</h1>
@@ -239,7 +288,7 @@ export default function Rules() {
         </section>
 
         {/* Initial Layout & Setup */}
-        <section className="rules-section">
+        <section className="rules-section rules-setup-section">
           <h2 className="rules-title">{t("rules.setup_title")}</h2>
 
           <div className="setup-step">
@@ -263,7 +312,14 @@ export default function Rules() {
               className="rules-text"
               dangerouslySetInnerHTML={{ __html: t("rules.step2_desc") }}
             />
-            <ul className="rules-bullets">
+            <div className="image-progress-wrapper">
+              <LoadingImage
+                src={step1Image}
+                alt="Death Line layout showing Executioner, 3 Peasants, player queue, and Main Deck"
+                className="rules-img"
+              />
+            </div>
+            <ul className="rules-bullets death-line-bullets">
               <li
                 dangerouslySetInnerHTML={{ __html: t("rules.step2_list1") }}
               />
@@ -282,13 +338,6 @@ export default function Rules() {
                 />
               )}
             </ul>
-            <div className="image-progress-wrapper">
-              <LoadingImage
-                src={step1Image}
-                alt="Death Line layout showing Executioner, 3 Peasants, player queue, and Main Deck"
-                className="rules-img"
-              />
-            </div>
           </div>
 
           {/* Player Count Deck Adjustments Section */}
@@ -319,6 +368,11 @@ export default function Rules() {
                   __html: t("rules.adjustments_2p_item3"),
                 }}
               />
+              <li
+                dangerouslySetInnerHTML={{
+                  __html: t("rules.adjustments_2p_item4"),
+                }}
+              />
             </ul>
           </div>
 
@@ -328,19 +382,6 @@ export default function Rules() {
               className="rules-text"
               dangerouslySetInnerHTML={{ __html: t("rules.step3_desc") }}
             />
-            <ul className="rules-bullets">
-              <li
-                dangerouslySetInnerHTML={{ __html: t("rules.step3_list1") }}
-              />
-              <li
-                dangerouslySetInnerHTML={{ __html: t("rules.step3_list2") }}
-              />
-              {t("rules.step4_list3") && (
-                <li
-                  dangerouslySetInnerHTML={{ __html: t("rules.step4_list3") }}
-                />
-              )}
-            </ul>
             <div className="image-progress-wrapper">
               <LoadingImage
                 src={step2Image}
@@ -348,6 +389,42 @@ export default function Rules() {
                 className="rules-img"
               />
             </div>
+            <ul className="rules-bullets">
+              <li
+                dangerouslySetInnerHTML={{ __html: t("rules.step3_list1") }}
+              />
+              <li
+                dangerouslySetInnerHTML={{ __html: t("rules.step3_list2") }}
+              />
+              {t("rules.step4_list3_title") && (
+                <li className="starting-hand-item">
+                  <div className="starting-hand-copy">
+                    <strong>{t("rules.step4_list3_title")}</strong>{" "}
+                    <span
+                      dangerouslySetInnerHTML={{
+                        __html: t("rules.step4_list3_desc"),
+                      }}
+                    />
+                  </div>
+                  <div className="starting-hand-artwork">
+                    <LoadingImage
+                      src={startingHandIllustration}
+                      alt=""
+                      aria-hidden="true"
+                      className="starting-hand-art-image starting-hand-art-image-flipped"
+                      wrapperClassName="starting-hand-art"
+                    />
+                    <LoadingImage
+                      src={startingHandIllustration}
+                      alt="Illustration of a player drawing a card for their starting hand"
+                      className="starting-hand-art-image"
+                      wrapperClassName="starting-hand-art"
+                    />
+                  </div>
+                  <hr className="starting-hand-art-divider" aria-hidden="true" />
+                </li>
+              )}
+            </ul>
           </div>
         </section>
         {/* Game Flow Component */}
@@ -405,22 +482,6 @@ export default function Rules() {
                     __html: t("rules.phase1_complete_desc"),
                   }}
                 />
-                <div className="rules-callout">
-                  <p
-                    className="rules-text"
-                    dangerouslySetInnerHTML={{
-                      __html: t("rules.phase1_complete_list1"),
-                    }}
-                  />
-                </div>
-                <div className="image-progress-wrapper">
-                  <LoadingImage
-                    src={step4Image}
-                    alt="Board after all players have drawn their card in queue order"
-                    className="rules-img"
-                    loading="eager"
-                  />
-                </div>
               </div>
             </section>
           </div>
@@ -446,19 +507,84 @@ export default function Rules() {
                   dangerouslySetInnerHTML={{ __html: t("rules.phase2_desc1") }}
                 />
                 <ul className="rules-bullets">
-                  <li
-                    dangerouslySetInnerHTML={{ __html: t("rules.phase2_opt1") }}
-                  />
-                  <li
-                    dangerouslySetInnerHTML={{ __html: t("rules.phase2_opt2") }}
-                  />
-                  <li
-                    dangerouslySetInnerHTML={{ __html: t("rules.phase2_opt3") }}
-                  />
+                  <li>
+                    <div
+                      dangerouslySetInnerHTML={{
+                        __html: t("rules.phase2_opt1"),
+                      }}
+                    />
+                    <div className="image-progress-wrapper">
+                      <LoadingImage
+                        src={phase2DiscardPileImage}
+                        alt="Board showing an Unfair Trade card in the Discard Pile"
+                        className="rules-img"
+                        loading="lazy"
+                      />
+                    </div>
+                  </li>
+                  <li>
+                    <div
+                      dangerouslySetInnerHTML={{
+                        __html: t("rules.phase2_opt2"),
+                      }}
+                    />
+                    <div className="image-progress-wrapper">
+                      <LoadingImage
+                        src={plotArmorPurchaseImage}
+                        alt="Plot Armor purchase examples for the four Resource types"
+                        className="rules-img"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div
+                      dangerouslySetInnerHTML={{
+                        __html: t("rules.phase2_opt2_details"),
+                      }}
+                    />
+                  </li>
+                  <li>
+                    <div
+                      dangerouslySetInnerHTML={{
+                        __html: t("rules.phase2_opt3"),
+                      }}
+                    />
+                    <div className="image-progress-wrapper">
+                      <LoadingImage
+                        src={blackMarketPurchaseImage}
+                        alt="Three cards exchanged for the top card of the Black Market deck"
+                        className="rules-img"
+                        loading="lazy"
+                      />
+                    </div>
+                  </li>
                   <li
                     dangerouslySetInnerHTML={{ __html: t("rules.phase2_opt4") }}
                   />
                 </ul>
+
+                <div className="rules-callout" role="note">
+                  <h4 className="rules-callout-title">
+                    {t("rules.phase2_free_actions_title")}
+                  </h4>
+                  <ul className="rules-bullets">
+                    <li
+                      dangerouslySetInnerHTML={{
+                        __html: t("rules.phase2_free_actions_item1"),
+                      }}
+                    />
+                    <li
+                      dangerouslySetInnerHTML={{
+                        __html: t("rules.phase2_free_actions_item2"),
+                      }}
+                    />
+                  </ul>
+                  <p
+                    className="rules-text"
+                    dangerouslySetInnerHTML={{
+                      __html: t("rules.phase2_free_actions_note"),
+                    }}
+                  />
+                </div>
 
                 <div className="rules-callout">
                   <h4 className="rules-callout-title">
@@ -478,45 +604,6 @@ export default function Rules() {
                   />
                 </div>
 
-                <div className="rules-example">
-                  <h4 className="rules-callout-title">
-                    {t("rules.phase2_ex1_title")}
-                  </h4>
-                  <p
-                    className="rules-text"
-                    dangerouslySetInnerHTML={{
-                      __html: t("rules.phase2_ex1_text"),
-                    }}
-                  />
-                  <div className="image-progress-wrapper">
-                    <LoadingImage
-                      src={step5Image}
-                      alt="Showing a player playing an Action card during the Action Phase"
-                      className="rules-img"
-                      loading="eager"
-                    />
-                  </div>
-                </div>
-
-                <div className="rules-example">
-                  <h4 className="rules-callout-title">
-                    {t("rules.phase2_ex2_title")}
-                  </h4>
-                  <p
-                    className="rules-text"
-                    dangerouslySetInnerHTML={{
-                      __html: t("rules.phase2_ex2_text"),
-                    }}
-                  />
-                  <div className="image-progress-wrapper">
-                    <LoadingImage
-                      src={step6Image}
-                      alt="Showing 3 Strength resources and 1 Holy Duck Tape card used to purchase Strength Plot Armor"
-                      className="rules-img"
-                      loading="eager"
-                    />
-                  </div>
-                </div>
               </div>
             </section>
           </div>
@@ -541,6 +628,20 @@ export default function Rules() {
                   className="rules-text"
                   dangerouslySetInnerHTML={{ __html: t("rules.phase3_desc") }}
                 />
+                <div className="image-progress-wrapper">
+                  <LoadingImage
+                    src={step45Image}
+                    alt="Executioner card reveal showing YOU ARE UP NEXT next to the Executioner discard stack"
+                    className="rules-img"
+                    loading="lazy"
+                  />
+                </div>
+                <p
+                  className="rules-text"
+                  dangerouslySetInnerHTML={{
+                    __html: t("rules.phase3_desc_after"),
+                  }}
+                />
 
                 <ul className="rules-bullets">
                   <li
@@ -558,11 +659,21 @@ export default function Rules() {
                       __html: t("rules.phase3_list3"),
                     }}
                   />
-                  <li
-                    dangerouslySetInnerHTML={{
-                      __html: t("rules.phase3_list4"),
-                    }}
-                  />
+                  <li>
+                    <div
+                      dangerouslySetInnerHTML={{
+                        __html: t("rules.phase3_list4"),
+                      }}
+                    />
+                    <div className="image-progress-wrapper">
+                      <LoadingImage
+                        src={img1132Image}
+                        alt="Character cards showing Death State artwork"
+                        className="rules-img"
+                        loading="lazy"
+                      />
+                    </div>
+                  </li>
                   <li
                     dangerouslySetInnerHTML={{
                       __html: t("rules.phase3_list5"),
@@ -570,45 +681,6 @@ export default function Rules() {
                   />
                 </ul>
 
-                <div className="rules-example">
-                  <h4 className="rules-callout-title">
-                    {t("rules.phase3_ex1_title")}
-                  </h4>
-                  <p
-                    className="rules-text"
-                    dangerouslySetInnerHTML={{
-                      __html: t("rules.phase3_ex1_text"),
-                    }}
-                  />
-                  <div className="image-progress-wrapper">
-                    <LoadingImage
-                      src={step45Image}
-                      alt="Executioner card reveal showing YOU ARE UP NEXT next to the Executioner discard stack"
-                      className="rules-img"
-                      loading="eager"
-                    />
-                  </div>
-                </div>
-
-                <div className="rules-example">
-                  <h4 className="rules-callout-title">
-                    {t("rules.phase3_ex2_title")}
-                  </h4>
-                  <p
-                    className="rules-text"
-                    dangerouslySetInnerHTML={{
-                      __html: t("rules.phase3_ex2_text"),
-                    }}
-                  />
-                  <div className="image-progress-wrapper">
-                    <LoadingImage
-                      src={img1132Image}
-                      alt="Character cards flipped over showing their death state illustrations"
-                      className="rules-img"
-                      loading="eager"
-                    />
-                  </div>
-                </div>
               </div>
             </section>
           </div>
@@ -628,14 +700,19 @@ export default function Rules() {
               <h2 className="rules-title" id="purpose-title">
                 {t("rules.purpose_title")}
               </h2>
-              <p
-                className="rules-text"
-                dangerouslySetInnerHTML={{ __html: t("rules.purpose_text1") }}
-              />
-              <p
-                className="rules-text"
-                dangerouslySetInnerHTML={{ __html: t("rules.purpose_text2") }}
-              />
+              <p className="rules-text">{t("rules.purpose_intro")}</p>
+              <ul className="rules-bullets">
+                <li
+                  dangerouslySetInnerHTML={{
+                    __html: t("rules.purpose_text1"),
+                  }}
+                />
+                <li
+                  dangerouslySetInnerHTML={{
+                    __html: t("rules.purpose_text2"),
+                  }}
+                />
+              </ul>
             </section>
           </div>
         </GameFlow>

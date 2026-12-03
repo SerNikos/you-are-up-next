@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { FaComments, FaKey, FaPaperPlane, FaTimes } from "react-icons/fa";
+import { FaKey, FaPaperPlane, FaTimes } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import "./ExecutionerChat.css";
+import chatImage from "../../assets/useful-art/chat-img.png";
+import { notifyExecutionerChatUsed } from "../../utils/executionerChatUsage.js";
 
 const MAX_MESSAGE_LENGTH = 1200;
 const MOBILE_BREAKPOINT = 520;
 const SECRET_MODE_PASSWORD = "696969";
 const SECRET_MODE_KEYWORD = "pineapple";
 
-export default function ExecutionerChat() {
+export default function ExecutionerChat({ openOnMount = false }) {
   const { i18n, t } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(openOnMount);
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState(() => [
     { role: "model", text: t("chat.initial") },
@@ -30,6 +32,16 @@ export default function ExecutionerChat() {
   useEffect(() => {
     if (isOpen) inputRef.current?.focus();
   }, [isOpen]);
+
+  useEffect(() => {
+    const openChat = () => {
+      notifyExecutionerChatUsed();
+      setIsOpen(true);
+    };
+    window.addEventListener("executioner-chat:open", openChat);
+
+    return () => window.removeEventListener("executioner-chat:open", openChat);
+  }, []);
 
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -414,7 +426,10 @@ export default function ExecutionerChat() {
       <button
         type="button"
         className={`executioner-chat-toggle ${isOpen ? "is-open" : ""}`}
-        onClick={() => setIsOpen((open) => !open)}
+        onClick={() => {
+          notifyExecutionerChatUsed();
+          setIsOpen((open) => !open);
+        }}
         aria-expanded={isOpen}
         aria-label={isOpen ? t("chat.close") : t("chat.open")}
         title={isOpen ? t("chat.close") : t("chat.open")}
@@ -422,7 +437,12 @@ export default function ExecutionerChat() {
         {isOpen ? (
           <FaTimes aria-hidden="true" />
         ) : (
-          <FaComments aria-hidden="true" />
+          <img
+            className="executioner-chat-toggle-image"
+            src={chatImage}
+            alt=""
+            aria-hidden="true"
+          />
         )}
       </button>
     </div>
