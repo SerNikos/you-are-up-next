@@ -240,7 +240,8 @@
     --mobile-open-rotation: 3deg;
   }
 
-  .exploded-character-cards .yaun-card {
+  .exploded-character-cards .yaun-card,
+  .exploded-character-cards .yaun-card:hover {
     padding: 0.5rem;
     height: var(--card-height);
   }

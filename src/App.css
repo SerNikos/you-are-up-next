@@ -102,6 +102,7 @@
   max-width: none;
   max-height: none;
   object-fit: contain;
+  filter: brightness(0.88) contrast(1.24) saturate(1.25);
 }
 
 .mobile-character-preview__label {
