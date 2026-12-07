@@ -5,7 +5,7 @@ import LoadingImage from "./components/LoadingImage/LoadingImage.jsx";
 import YaunCard from "./components/YaunCard/YaunCard.jsx";
 import { getOptimizedImageSources } from "./utils/optimizedImages.js";
 
-import misero from "./assets/protagonists/misero.png";
+import misero from "./assets/protagonists/misero.jpg";
 import executioner from "./assets/protagonists/executioner.jpg";
 import notferatu from "./assets/protagonists/notferatu.jpg";
 import hamlet from "./assets/protagonists/hamlet.jpg";

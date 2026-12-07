@@ -28,7 +28,7 @@
   width: 100%;
   height: auto;
   margin-bottom: 1rem;
-  aspect-ratio: 673 / 1051;
+  aspect-ratio: 768 / 1182;
 }
 
 .yaun-card > .loading-image > picture {
@@ -41,6 +41,7 @@
   display: block;
   object-fit: contain;
   border-radius: 1rem;
+  filter: brightness(0.88) contrast(1.24) saturate(1.25);
 }
 
 img {

@@ -10,7 +10,7 @@ import LoadingImage from "../LoadingImage/LoadingImage.jsx";
 // Alive card image asset paths
 import executioner from "../../assets/protagonists/executioner.jpg";
 import notferatu from "../../assets/protagonists/notferatu.jpg";
-import misero from "../../assets/protagonists/misero.png";
+import misero from "../../assets/protagonists/misero.jpg";
 import paprika from "../../assets/protagonists/paprika.jpg";
 import hamlet from "../../assets/protagonists/hamlet.jpg";
 
@@ -74,7 +74,7 @@ const characterList = [
 ];
 
 const characterImageSizes =
-  "(max-width: 600px) 320px, (max-width: 900px) 640px, 673px";
+  "(max-width: 600px) 320px, (max-width: 900px) 640px, 768px";
 
 export default function AllCharactersLore() {
   const { t, i18n } = useTranslation();

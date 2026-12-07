@@ -228,7 +228,7 @@ body {
 
   /* EXPLICIT DEFAULT STATE: Ensures it returns back to baseline scale(1) flawlessly */
   opacity: 1;
-  filter: grayscale(0%) blur(0px);
+  filter: brightness(0.88) contrast(1.24) saturate(1.25) grayscale(0%) blur(0px);
   transform: scale(1) rotateY(0deg) rotateZ(0deg) translateZ(0px);
 }
 
