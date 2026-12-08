@@ -20,7 +20,7 @@ import phase2DiscardPileImage from "../../assets/rules-photos/action-phase-disca
 import blackMarketPurchaseImage from "../../assets/rules-photos/black-market-purchase-example.png";
 import plotArmorPurchaseImage from "../../assets/rules-photos/plot-armor-purchase-examples.png";
 import step45Image from "../../assets/rules-photos/executioner-phase-reveal.png";
-import img1132Image from "../../assets/rules-photos/executioner-phase-dead-characters.jpg";
+import img1132Image from "../../assets/rules-photos/executioner-phase-dead-characters.png";
 
 import plotArmorAllImg from "../../assets/rules-photos/plot-armor-all.png";
 import actionCardBackImg from "../../assets/rules-photos/Components/AC/action-card-back.jpg";
@@ -465,7 +465,7 @@ export default function Rules() {
                 <div className="image-progress-wrapper">
                   <LoadingImage
                     src={step3Image}
-                    alt="Draw Phase step showing Misero taking a card from the board"
+                    alt="Full board layout showing the Black Market, Plot Armor, Executioner, Death Line, and player board"
                     className="rules-img"
                     loading="eager"
                   />
@@ -516,7 +516,7 @@ export default function Rules() {
                     <div className="image-progress-wrapper">
                       <LoadingImage
                         src={phase2DiscardPileImage}
-                        alt="Board showing an Unfair Trade card in the Discard Pile"
+                        alt="Death Line and Main Deck with an Unfair Trade card in the Discard Pile"
                         className="rules-img"
                         loading="lazy"
                       />
@@ -631,7 +631,7 @@ export default function Rules() {
                 <div className="image-progress-wrapper">
                   <LoadingImage
                     src={step45Image}
-                    alt="Executioner card reveal showing YOU ARE UP NEXT next to the Executioner discard stack"
+                    alt="Plot Armor cards beside the Executioner's deck and discard pile"
                     className="rules-img"
                     loading="lazy"
                   />
@@ -668,7 +668,7 @@ export default function Rules() {
                     <div className="image-progress-wrapper">
                       <LoadingImage
                         src={img1132Image}
-                        alt="Character cards showing Death State artwork"
+                        alt="Death Line showing eliminated cards and character cards"
                         className="rules-img"
                         loading="lazy"
                       />

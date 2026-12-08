@@ -19,6 +19,7 @@ const optimizedManifestPath = path.join(
 );
 const rasterExtensions = new Set([".gif", ".jpeg", ".jpg", ".png", ".webp"]);
 const optimizedWidths = [320, 640, 960, 1280, 1600, 1920];
+const maxFullResolutionWidth = 8192;
 const unoptimizedFileNames = new Set([
   "action-cards-all.png",
   "black-market-all.png",
@@ -92,7 +93,9 @@ async function generateOptimizedAsset(filePath) {
   if (!sourceWidth) return null;
 
   const widths = optimizedWidths.filter((width) => width < sourceWidth);
-  widths.push(sourceWidth);
+  if (sourceWidth <= maxFullResolutionWidth) {
+    widths.push(sourceWidth);
+  }
 
   const uniqueWidths = [...new Set(widths)].sort((left, right) => left - right);
   const safeBaseName = getSafeBaseName(fileName);
@@ -102,16 +105,14 @@ async function generateOptimizedAsset(filePath) {
     const avifName = `${safeBaseName}-${width}.avif`;
     const webpName = `${safeBaseName}-${width}.webp`;
 
-    await Promise.all([
-      sharp(filePath)
-        .resize({ width, withoutEnlargement: true })
-        .avif({ quality: 70, effort: 4 })
-        .toFile(path.join(optimizedRoot, avifName)),
-      sharp(filePath)
-        .resize({ width, withoutEnlargement: true })
-        .webp({ quality: 85, effort: 4 })
-        .toFile(path.join(optimizedRoot, webpName)),
-    ]);
+    await sharp(filePath)
+      .resize({ width, withoutEnlargement: true })
+      .avif({ quality: 70, effort: 4 })
+      .toFile(path.join(optimizedRoot, avifName));
+    await sharp(filePath)
+      .resize({ width, withoutEnlargement: true })
+      .webp({ quality: 85, effort: 4 })
+      .toFile(path.join(optimizedRoot, webpName));
 
     variants.avif.push({
       src: `/optimized/${avifName}`,
@@ -127,7 +128,7 @@ async function generateOptimizedAsset(filePath) {
 }
 
 const optimizedAssets = [];
-const generationBatchSize = 4;
+const generationBatchSize = 1;
 const optimizableFiles = files.filter(
   (filePath) => !unoptimizedFileNames.has(path.basename(filePath)),
 );
